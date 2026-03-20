@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
+<title>মেগা ঈদ সারপ্রাইজ | KNWeb</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&family=Amiri&display=swap');
+
+  :root {
+    --gold: #ffd700;
+    --primary-bg: #02050a;
+  }
+
+  body, html {
+    margin: 0; padding: 0;
+    font-family: 'Hind Siliguri', sans-serif;
+    background: var(--primary-bg);
+    color: #fff;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  canvas#fireworks {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  #main-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 35px;
+    padding: 40px 25px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+    animation: zoomIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes zoomIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .name-glow {
+    font-size: 2.5rem;
+    color: var(--gold);
+    font-weight: 700;
+    display: block;
+    margin: 10px 0;
+    text-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+  }
+
+  input {
+    width: 85%;
+    padding: 15px;
+    margin: 25px 0;
+    border-radius: 15px;
+    border: 2px solid var(--gold);
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    font-size: 1.1rem;
+    text-align: center;
+    outline: none;
+  }
+
+  .btn-main {
+    background: linear-gradient(45deg, #ffd700, #ff8800);
+    color: #000;
+    border: none;
+    padding: 15px 40px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(255, 136, 0, 0.5);
+    transition: 0.3s;
+  }
+
+  .salami-btn {
+    display: block;
+    margin-top: 25px;
+    background: linear-gradient(45deg, #ff416c, #ff4b2b);
+    color: #fff;
+    text-decoration: none;
+    padding: 14px;
+    border-radius: 50px;
+    font-weight: 700;
+    animation: pulse 2s infinite;
+  }
+
+  .share-btn {
+    display: block;
+    margin-top: 15px;
+    background: #25d366;
+    color: #fff;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  #modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.92);
+    z-index: 100;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal-box {
+    background: #111;
+    border: 2px solid var(--gold);
+    border-radius: 25px;
+    padding: 30px;
+    width: 80%;
+    max-width: 300px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+  }
+
+  #card-content { display: none; }
+  .arabic { font-family: 'Amiri', serif; font-size: 2.2rem; color: var(--gold); margin-bottom: 10px; }
+  .footer { margin-top: 35px; font-size: 0.85rem; color: #888; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
+  .brand { color: var(--gold); font-weight: bold; }
+</style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<audio id="eidMusic" loop>
+  <source src="eid-song.mp3" type="audio/mpeg">
+</audio>
+
+<div id="main-container">
+  <div id="input-screen" class="glass-card">
+    <div class="arabic">عيد مبارك</div>
+    <h2 style="color: var(--gold); margin:0;">তোমার সুন্দর নামটি কি?</h2>
+    <input type="text" id="userName" placeholder="এখানে নাম লিখো..." autocomplete="off"/>
+    <br>
+    <button class="btn-main" onclick="showMagic()">প্রবেশ</button>
+  </div>
+
+  <div id="card-content" class="glass-card">
+    <div class="arabic">تقبل الله منا ومنكم</div>
+    <h1 style="margin:0; font-size: 1.3rem; font-weight: 400;">ঈদ মোবারক</h1>
+    <span id="displayName" class="name-glow"></span>
+    
+    <p style="color: #ddd; font-size: 0.95rem;">আমাদের পক্ষ থেকে তোমার জন্য রইল অনেক দোয়া ও ভালোবাসা।</p>
+
+    <a href="javascript:void(0)" onclick="openSalamiModal()" class="salami-btn">🧧 ঈদ সালামি নাও</a>
+    <a href="javascript:void(0)" onclick="openShareModal()" class="share-btn">📲 বন্ধুদের শেয়ার করো</a>
+
+    <div class="footer">
+      শুভেচ্ছান্তে,<br>
+      <span class="brand">আল্লাহর পাপী বান্দারা</span>
+    </div>
+  </div>
+</div>
+
+<div id="modal-overlay" onclick="closeModal()">
+  <div class="modal-box" id="modal-box" onclick="event.stopPropagation()"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+<script>
+  function showMagic() {
+    const nameInput = document.getElementById('userName');
+    const name = nameInput.value.trim();
+    if (!name) { alert("দয়া করে নাম লেখ"); return; }
+
+    document.getElementById('input-screen').style.display = 'none';
+    document.getElementById('card-content').style.display = 'block';
+    document.getElementById('displayName').innerText = name;
+
+    const music = document.getElementById('eidMusic');
+    music.volume = 0.4; // ভলিউম সামান্য বাড়ানো হয়েছে
+    music.play().catch(() => {
+      console.log("গান বাজাতে সমস্যা হচ্ছে। ফাইলটি ঠিক ফোল্ডারে আছে তো?");
+    });
+
+    playVoice(name);
+    startFireworksShow();
+    
+    // কনফেটি লঞ্চ
+    var duration = 4 * 1000;
+    var end = Date.now() + duration;
+    (function frame() {
+      confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ffd700', '#ffffff'] });
+      confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ffd700', '#ffffff'] });
+      if (Date.now() < end) requestAnimationFrame(frame);
+    }());
+  }
+
+  function playVoice(name) {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel(); 
+      const msg = new SpeechSynthesisUtterance();
+      msg.text = `ঈদ মোবারক, ${name}। আমাদের পক্ষ থেকে তোমার জন্য রইল অনেক অনেক দোয়া।`;
+      msg.lang = 'bn-BD';
+      msg.rate = 0.85;
+      
+      let voices = window.speechSynthesis.getVoices();
+      let bnVoice = voices.find(v => v.lang.includes('bn'));
+      if (bnVoice) msg.voice = bnVoice;
+      
+      window.speechSynthesis.speak(msg);
+    }
+  }
+
+  const modalOverlay = document.getElementById('modal-overlay');
+  const modalBox = document.getElementById('modal-box');
+
+  function openSalamiModal() {
+    modalBox.innerHTML = `
+      <h3 style="color: var(--gold); margin-top:0;">সালামি ইনস্ট্রাকশন</h3>
+      <p style="font-size:0.9rem; line-height:1.5;">ইনস্টাগ্রামে <b>Kazim Nahian</b>-কে মেসেজ দিয়ে তোমার <b>বিকাশ নম্বর</b> দাও। দ্রুত সেলামি পৌঁছে যাবে! ইন্শাআল্লাহ</p>
+      <a href="https://www.instagram.com/kazim_nahian/" target="_blank" class="btn-main" style="display:inline-block; text-decoration:none; padding: 10px 20px; font-size:0.9rem;">মেসেজ দাও</a>
+      <p style="margin-top:20px; font-size:0.8rem; color:#888; cursor:pointer;" onclick="closeModal()">[ বন্ধ কর ]</p>
+    `;
+    modalOverlay.style.display = 'flex';
+  }
+
+  function openShareModal() {
+    modalBox.innerHTML = `
+      <h3 style="color: var(--gold); margin-top:0;">শেয়ার করো</h3>
+      <p style="font-size:0.9rem;">এই পেজটির একটি <b>স্ক্রিনশট (Screenshot)</b> নাও এবং তোমার বন্ধুদের পাঠিয়ে চমকে দাও!!!</p>
+      <p style="margin-top:20px; font-size:0.8rem; color:#888; cursor:pointer;" onclick="closeModal()">[ বন্ধ কর ]</p>
+    `;
+    modalOverlay.style.display = 'flex';
+  }
+
+  function closeModal() { modalOverlay.style.display = 'none'; }
+
+  // --- High Density Firework Engine ---
+  const canvas = document.getElementById('fireworks');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize);
+  resize();
+
+  class Particle {
+    constructor(x, y, color, vel) {
+      this.x = x; this.y = y; this.color = color; this.vel = vel;
+      this.alpha = 1; this.friction = 0.95; this.gravity = 0.16;
+    }
+    draw() {
+      ctx.globalAlpha = this.alpha;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 1.8, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.fill();
+    }
+    update() {
+      this.vel.x *= this.friction; this.vel.y *= this.friction;
+      this.vel.y += this.gravity;
+      this.x += this.vel.x; this.y += this.vel.y;
+      this.alpha -= 0.015;
+    }
+  }
+
+  function createFirework() {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * (canvas.height * 0.4) + 50;
+    const color = `hsl(${Math.random() * 360}, 100%, 65%)`;
+    for (let i = 0; i < 90; i++) {
+      const angle = (Math.PI * 2 / 90) * i;
+      const speed = Math.random() * 11 + 2;
+      particles.push(new Particle(x, y, color, { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed }));
+    }
+  }
+
+  function animate() {
+    ctx.fillStyle = 'rgba(2, 5, 10, 0.25)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p, i) => {
+      if (p.alpha > 0) { p.update(); p.draw(); }
+      else { particles.splice(i, 1); }
+    });
+    requestAnimationFrame(animate);
+  }
+
+  function startFireworksShow() { animate(); setInterval(createFirework, 350); }
+</script>
+
+</body>
+</html>
